@@ -11,7 +11,7 @@ from .errors import HttpCallError
 
 class HttpTransport:
     def __init__(self, base_url="", *, timeout_s=450, connect_timeout_s=10,
-                 tracer=None, trust_env=False, max_connections=32):
+                 tracer=None, trust_env=False, max_connections=32, uds: str | None = None):
         if not all(math.isfinite(value) and value > 0 for value in (timeout_s, connect_timeout_s)):
             raise ValueError("HTTP timeouts must be positive finite seconds")
         self.connect_timeout_s = connect_timeout_s
@@ -21,9 +21,11 @@ class HttpTransport:
                 raise ValueError("Service URL must be an absolute HTTP(S) base URL")
         self.base_url = base_url.rstrip("/")
         self.tracer = tracer or NullTracer()
+        limits = httpx.Limits(max_connections=max_connections, max_keepalive_connections=max_connections)
         self.client = httpx.Client(
             timeout=httpx.Timeout(timeout_s, connect=connect_timeout_s, pool=connect_timeout_s),
-            limits=httpx.Limits(max_connections=max_connections, max_keepalive_connections=max_connections),
+            limits=limits,
+            transport=httpx.HTTPTransport(uds=uds, limits=limits, trust_env=False) if uds else None,
             follow_redirects=False, trust_env=trust_env,
         )
 

@@ -14,6 +14,7 @@ from uni_robot_agent.services.environment.contracts import (
     NativeCommand,
     PathCommand,
     PoseCommand,
+    RequestIdentity,
     RequestRejected,
 )
 
@@ -34,7 +35,7 @@ class PrimitiveExecutor:
         self.backend = backend
         self.on_step = on_step
 
-    def step(self, command: ActionCommand) -> dict:
+    def step(self, command: ActionCommand, *, identity: RequestIdentity | None = None) -> dict:
         """Execute exactly one pose, joint, native or whole-path command."""
         if isinstance(command, PoseCommand):
             receipt = self.backend.step_pose(command)
@@ -46,7 +47,11 @@ class PrimitiveExecutor:
             step_path = getattr(self.backend, "step_path", None)
             if step_path is None:
                 raise RequestRejected("This environment does not run whole-path commands")
-            receipt = step_path(command)
+            with_identity = getattr(self.backend, "step_path_for_request", None)
+            if identity is not None and with_identity is not None:
+                receipt = with_identity(command, identity)
+            else:
+                receipt = step_path(command)
         else:  # pragma: no cover - the discriminated contract prevents this.
             raise TypeError(f"Unsupported control command: {type(command).__name__}")
         if receipt.accepted and self.on_step is not None:

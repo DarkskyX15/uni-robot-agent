@@ -174,9 +174,12 @@ class PreparedEpisodeSession:
         self._resources.append(resource)
         return resource
 
+    def create_environment_client(self):
+        return EnvironmentClient(self.args.env_url, tracer=self.context.tracer)
+
     def start(self):
         args = self.args
-        env = EnvironmentClient(args.env_url, tracer=self.context.tracer)
+        env = self.create_environment_client()
         try:
             info = env.connect()
             if args.tool_profile == "clean" and any(camera.has_depth for camera in info.environment.cameras):

@@ -11,6 +11,8 @@ prune tests
 
 
 recursive-include uni_robot_agent/integrations *.toml
+recursive-include uni_robot_agent/integrations/lerobot *.yaml *.urdf *.stl *.txt *.md
+recursive-include examples/lerobot *.yaml
 recursive-include uni_robot_agent/integrations/piper_x *.md *.json
 recursive-include uni_robot_agent/integrations/arx_one *.md *.json *.sh *.txt *.urdf *.toml *.yaml *.cpp *.hpp *.h *.msg *.srv package.xml SHA256SUMS LICENSE NOTICE
 prune uni_robot_agent/integrations/arx_one/deploy/configs/calibration

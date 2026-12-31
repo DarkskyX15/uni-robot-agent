@@ -129,7 +129,7 @@ class EnvironmentService:
             current = self.backend.read_state()
             if current.state_version != request.expected_state_version:
                 raise RequestRejected("Stale action proposal; capture a fresh observation")
-            return self.primitive.step(request.command)
+            return self.primitive.step(request.command, identity=identity)
 
         return self._run(identity, execute)
 
@@ -345,6 +345,10 @@ class EnvironmentService:
                 status = "rejected"
             if reason == "planning_rejected" and after.native_steps == before.native_steps:
                 status = "rejected"
+            # Refused steps can still have executed a prefix or lost the device acknowledgement.
+            outcome = feedback.get("execution_outcome")
+            if outcome in ("partial", "unknown"):
+                status = outcome
             result = ActionReply(
                 identity=identity, state_before=before, state_after=after,
                 feedback=feedback, snapshot=snapshot, trace=trace,

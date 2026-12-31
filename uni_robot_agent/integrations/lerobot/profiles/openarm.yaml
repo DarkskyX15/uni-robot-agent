@@ -1,0 +1,20 @@
+# Simulation only. Degree conventions follow the LeRobot OpenArm follower.
+arm: right
+camera: front
+grasp_frame: openarm_right_grasp_frame
+unit: degree
+model_sha256: 70a8d93cf1d2902b6185f9c970d678a63356cf1cd5691170f9e11a8e8df36efd
+home_rad: [0.3, 0.35, 0.1, 1.0, 0.1, 0.15, 0.0]
+joints:
+  - {joint: openarm_right_joint1, feature: joint_1.pos}
+  - {joint: openarm_right_joint2, feature: joint_2.pos}
+  - {joint: openarm_right_joint3, feature: joint_3.pos}
+  - {joint: openarm_right_joint4, feature: joint_4.pos}
+  - {joint: openarm_right_joint5, feature: joint_5.pos}
+  - {joint: openarm_right_joint6, feature: joint_6.pos}
+  - {joint: openarm_right_joint7, feature: joint_7.pos}
+gripper:
+  feature: gripper.pos
+  closed: 0
+  opened: -45
+  fingers: [openarm_right_finger_joint1, openarm_right_finger_joint2]

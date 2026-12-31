@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Connect to a prepared [LeRobot station](docs/lerobot.md#connect-rua-to-a-remote-station-over-ssh)
+  through OpenSSH. Inspect published state and receipts using GET only. Pin
+  the episode ID for remote simulation sessions. Hardware control stays disabled.
+
+- Add the offline [LeRobot integration](docs/lerobot.md) for a simulated
+  OpenArm 2.0 right arm and a synthetic six-axis arm, with whole-path
+  preflight, read-only observation and a model-free SDK demo.
+
 - Initialize the locked Fetch gripper command to zero in RoboUse so a first
   pose-only move or hold does not request the small gap measured at reset.
 - Remove individually cancelled jobs from resource queues immediately and keep

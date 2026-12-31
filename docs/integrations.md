@@ -10,6 +10,7 @@ checkpoints remain separate.
 
 | Integration | Use | External services |
 |---|---|---|
+| `lerobot` | [Offline OpenArm 2.0 and six-axis simulation](lerobot.md), Direct, Clean or Readonly | Local or [SSH-forwarded simulation](lerobot.md#connect-rua-to-a-remote-station-over-ssh), no hardware control or action model |
 | `robodojo` | Official RoboDojo simulation, task requirements and bundled gripper skills | RoboDojo environment; Hybrid adds an identified Pi0.5 model and a reviewer by default |
 | `robouse` | Direct simulation tasks, including LIBERO and RoboCasa | Prepared profile-specific RoboUse environment |
 | `libero_plus` | Official LIBERO-Plus perturbation tasks, Direct control | [Separate pinned LIBERO-Plus runtime](libero-extensions.md) |
@@ -96,6 +97,14 @@ environment that declares nothing gets the defaults, with unchanged schemas.
 | `physical_hardware` | false | A physical environment's results never count as a confirmed stop by themselves; its receipts must confirm the stop for the [replanning execution mode](architecture.md#execution-modes) (see below) |
 | `motion_execution` | `stepwise` | `stepwise`: `move` is the waypoint loop that checks tracking after every step, and gripper actions repeat a pose hold. `wholepath`: `move` sends one `PathCommand` that the environment preflights and runs without intermediate stops, arrival is checked once and a truncated path reports `reachable_prefix`; `grasp`, `release` and `hold` hold every joint at its measured angle in one command lasting `steps` control periods. Schemas are the same in both modes; descriptions follow the mode. `wholepath` requires the backend's `step_path` |
 | `normalized_opening_tolerance` | None | For arms without `gripper_opening_models`, checks an explicit 0-1 opening against the measured 0-1 opening within this tolerance, in `(0, 0.5]`. Only readings whose arm metadata sets `gripper_opening_measured: true` are judged; others stay unknown |
+
+A whole-path backend that forwards a command to another service can implement
+`step_path_for_request(command, identity)` alongside `step_path(command)`.
+The service passes the validated request identity so the adapter can correlate
+both receipts. It invokes exactly one handler. An exception never triggers a
+second submission through the other handler. The outer reply preserves
+`partial` and `unknown` execution outcomes even for refused steps. Clients
+must reconcile unknown execution before issuing further writes.
 
 A physical environment reports what a refused or interrupted command did in three typed
 `StepReceipt` fields, which the gripper tools turn into the action's outcome:

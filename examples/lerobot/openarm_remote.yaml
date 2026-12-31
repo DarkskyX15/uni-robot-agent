@@ -1,0 +1,5 @@
+robot_id: openarm_01
+profile: openarm
+mode: simulate
+backend: remote
+device_url: http://127.0.0.1:18770

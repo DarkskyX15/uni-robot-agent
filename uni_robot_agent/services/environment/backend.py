@@ -11,6 +11,7 @@ from .contracts import (
     NativeCommand,
     PathCommand,
     PoseCommand,
+    RequestIdentity,
     StepReceipt,
 )
 from .snapshots import CapturedObservation
@@ -38,6 +39,11 @@ class EnvironmentBackend(Protocol):
 class PathBackend(Protocol):
     """Optional whole-path capability, declared by environment metadata ``motion_execution: wholepath``."""
     def step_path(self, command: PathCommand) -> StepReceipt: ...
+
+
+class RequestPathBackend(PathBackend, Protocol):
+    """Opt-in path execution with the validated outer request identity."""
+    def step_path_for_request(self, command: PathCommand, identity: RequestIdentity) -> StepReceipt: ...
 
 
 class GoalRegionBackend(Protocol):

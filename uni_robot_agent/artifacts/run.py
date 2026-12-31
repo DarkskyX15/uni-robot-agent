@@ -74,6 +74,8 @@ def build_run_result(
         "train_error": agent_result.train_error if agent_result else None,
         "train_debug_path": agent_result.train_debug_path if agent_result else None,
     }
+    if outcome.metadata.get("pending_request_id"):
+        record["pending_request_id"] = outcome.metadata["pending_request_id"]
     errors = dict(storage_errors or {})
     if artifact_storage is not None:
         record["artifact_layout_version"] = 1

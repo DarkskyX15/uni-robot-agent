@@ -1,0 +1,5 @@
+robot_id: fake6_01
+profile: fake6
+mode: simulate
+backend: remote
+device_url: http://127.0.0.1:18770

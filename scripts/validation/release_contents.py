@@ -34,7 +34,8 @@ def public_files(root: Path) -> dict[str, bytes]:
             # Test suites under the Python package are checkout-only.
             if directory == 'uni_robot_agent' and 'tests' in relative.parts[1:-1]:
                 continue
-            if path.suffix in SOURCE_SUFFIXES or path.name in SOURCE_NAMES:
+            if (path.suffix in SOURCE_SUFFIXES or path.name in SOURCE_NAMES
+                    or relative.match('uni_robot_agent/integrations/lerobot/models/meshes/*.stl')):
                 files[relative.as_posix()] = path.read_bytes()
     return files
 

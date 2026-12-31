@@ -5,8 +5,15 @@ robot-task instructions, runtime skills, or permission to operate hardware.
 When running a robot episode, use its assembled prompt and registered tools;
 do not treat this document as a request to edit code during the episode.
 
-## Before changing code
+## Before starting work
 
+- If `.agents/` exists, read its contents before planning, editing, reviewing,
+  or testing. Start with `.agents/AGENTS.md` when present. Follow the local
+  collaboration rules for task assignment and model selection. Keep these
+  local instructions out of Git. If the directory is absent, continue here.
+- Before designing or changing code, use the [engineering notes index](notes/README.md)
+  to identify the relevant areas. Read their specifications in
+  `notes/specs/<area>/` and recent changes in `notes/changes/<area>/`.
 - Check the checkout, branch, status, and relevant diff. Preserve other work;
   stage only task-owned changes when a commit is requested.
 - Read [the architecture and diagram](docs/architecture.md), then
@@ -71,14 +78,41 @@ families are examples of this architecture, not a closed list of allowed tools.
 - Preserve command identity, state ownership and receipt reconciliation. A lost
   physical acknowledgement does not justify replaying a motion. Distinguish
   tool completion, agent completion and environment task success.
-- Use English for code comments, docstrings, model-facing text, and repository
-  documentation. Prefer explicit types and small functions; avoid speculative
-  compatibility layers. Follow [Contributing](CONTRIBUTING.md) for setup.
+- Use English for code comments, docstrings, and model-facing text. Prefer
+  explicit types and small functions; avoid speculative compatibility layers.
+  Follow [Contributing](CONTRIBUTING.md) for setup.
 - Run relevant validation and report failures/skips honestly. Follow
   [the validation matrix](docs/development.md#validation-and-review) and add focused
   tests for new behavior. CPU checks are not evidence of real-hardware success.
 - Do not put credentials, machine-specific deployment paths, or experiment
   outputs in source. Preserve upstream attribution and native resource formats.
+
+## Documentation
+
+- Use English for repository documentation by default. Maintain `README.md` in
+  English and `README.zh-CN.md` in Simplified Chinese. Update both together
+  and preserve their language switch and relative links.
+- Record substantial changes and new components in the relevant notes area.
+  Update the component specification and follow the change record format in
+  the [notes index](notes/README.md).
+- Reuse existing areas. Register new areas in both language versions of the
+  notes index.
+
+## Signed commits
+
+Sign commits with GPG (`commit.gpgsign = true`). Never bypass signing with
+`--no-gpg-sign` or by changing Git configuration.
+
+On Windows, an agent terminal may run on a hidden desktop where the user cannot
+see the pinentry dialog. **Do not launch `gpg-agent` from an agent terminal.**
+
+1. Before committing, check for a running agent. In PowerShell, use
+   `Get-Process -Name gpg-agent`.
+2. If no agent is running, signing fails, or a commit hangs, stop any stalled
+   commit. Ask the user to run `gpgconf --launch gpg-agent` in a regular
+   desktop terminal or open Kleopatra.
+3. Retry once the user confirms the agent is running. Leave passphrase entry
+   to the user in the local pinentry dialog.
 
 ## Code Review Rules
 

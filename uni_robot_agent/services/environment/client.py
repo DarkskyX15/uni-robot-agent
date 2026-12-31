@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import threading
+from contextlib import ExitStack
 from urllib.parse import quote, urlsplit
 from uuid import uuid4
 
@@ -39,13 +40,21 @@ class ExecutionUncertain(RuntimeError):
 
 
 class EnvironmentClient:
-    def __init__(self, episode_url: str, *, tracer=None, timeout_s: float = 450):
+    def __init__(self, episode_url: str, *, tracer=None, timeout_s: float = 450,
+                 ssh_host: str | None = None):
         parsed = urlsplit(episode_url)
         if parsed.scheme not in {"http", "https"} or not parsed.netloc or parsed.query or parsed.fragment:
             raise ValueError("episode_url must be an absolute HTTP(S) base URL without query or fragment")
         self.episode_url = episode_url.rstrip("/")
         self.timeout_s, self.tracer = timeout_s, tracer
-        self._transport = HttpTransport(self.episode_url, timeout_s=timeout_s, tracer=tracer)
+        with ExitStack() as resources:
+            uds = None
+            if ssh_host is not None:
+                from .ssh import forward_episode
+                uds = resources.enter_context(forward_episode(ssh_host, episode_url))
+            self._transport = HttpTransport(self.episode_url, timeout_s=timeout_s, tracer=tracer, uds=uds)
+            resources.callback(self._transport.close)
+            self._resources = resources.pop_all()
         self.info: EpisodeInfo | None = None
         self._next_sequence = 1
         self._write_lock = threading.RLock()
@@ -211,7 +220,7 @@ class EnvironmentClient:
         # The session explicitly finalizes the episode. Closing a client handle
         # alone must never release a room owned by another process.
         self._closed = True
-        self._transport.close()
+        self._resources.close()
 
     def _post(self, path: str, payload, *, reply_type=None):
         from uni_robot_agent.execution import current_execution_id

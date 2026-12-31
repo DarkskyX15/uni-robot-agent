@@ -1,0 +1,14 @@
+arm: arm
+camera: overview
+grasp_frame: tool
+unit: radian
+model_sha256: 654edc97104506941ec4d870e1dd583f71bf2cd6abb6c3fc0e885d15e9a5b22f
+home_rad: [0.2, -0.9, 1.4, 0.2, -0.7, 0.15]
+joints:
+  - {joint: pan, feature: azimuth.pos}
+  - {joint: lift, feature: shoulder.pos, direction: -1, offset_rad: 0.1}
+  - {joint: elbow, feature: elbow.pos}
+  - {joint: roll, feature: wrist_roll.pos}
+  - {joint: pitch, feature: wrist_pitch.pos}
+  - {joint: spin, feature: spin.pos}
+gripper: {feature: opening.pos, closed: 0, opened: 1}
